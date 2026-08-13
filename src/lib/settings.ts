@@ -65,7 +65,7 @@ export function readStorage(key: string): string | null {
 export function writeStorage(key: string, value: string) {
 	try {
 		window.localStorage.setItem(key, value);
-		document.cookie = `${key}=${encodeURIComponent(value)}; path=/; max-age=31536000`;
+		document.cookie = `${key}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
 	} catch {
 		/* ignore */
 	}
@@ -265,7 +265,7 @@ export function createSettings(initial?: SettingsInitial): Settings {
 		['vue-style', 'vue-base', 'vue-chart', 'vue-radius', 'vue-font', 'vue-heading-font', 'vue-menu-color', 'vue-menu-appearance'].forEach((k) => {
 			try {
 				window.localStorage.removeItem(k);
-				document.cookie = `${k}=; path=/; max-age=0`;
+				document.cookie = `${k}=; path=/; max-age=0; SameSite=Lax`;
 			} catch {
 				/* ignore */
 			}
@@ -295,7 +295,7 @@ export function createSettings(initial?: SettingsInitial): Settings {
 		['vue-sidebar-variant', 'vue-sidebar-collapsible', 'vue-sidebar-width'].forEach((k) => {
 			try {
 				window.localStorage.removeItem(k);
-				document.cookie = `${k}=; path=/; max-age=0`;
+				document.cookie = `${k}=; path=/; max-age=0; SameSite=Lax`;
 			} catch {
 				/* ignore */
 			}

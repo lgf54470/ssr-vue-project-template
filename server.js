@@ -13,6 +13,18 @@ const templateHtml = isProduction
 
 // Create http server
 const app = express()
+app.disable('x-powered-by')
+
+// 基础安全响应头(与 ssr-react 模板一致)
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  })
+  next()
+})
 
 // Add Vite or respective production middlewares
 /** @type {import('vite').ViteDevServer | undefined} */
@@ -51,11 +63,11 @@ app.use('*all', async (req, res) => {
       render = (await import('./dist/server/entry-server.js')).render
     }
 
-    const { stream } = await render(url, { cookie: req.headers.cookie || '' })
+    const { stream, status } = await render(url, { cookie: req.headers.cookie || '' })
 
     const [htmlStart, htmlEnd] = template.split('<!--app-html-->')
 
-    res.status(200).set({ 'Content-Type': 'text/html' })
+    res.status(status ?? 200).set({ 'Content-Type': 'text/html' })
 
     res.write(htmlStart)
     for await (const chunk of stream) {

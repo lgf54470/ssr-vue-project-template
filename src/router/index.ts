@@ -9,6 +9,7 @@ import IntroductionDocsPage from '@/pages/docs/introduction.vue'
 import GetStartedDocsPage from '@/pages/docs/get-started.vue'
 import TutorialsDocsPage from '@/pages/docs/tutorials.vue'
 import ChangelogDocsPage from '@/pages/docs/changelog.vue'
+import NotFoundPage from '@/pages/not-found.vue'
 
 export const routes: RouteRecordRaw[] = [
 	{ path: '/', name: 'home', component: HomePage },
@@ -20,6 +21,7 @@ export const routes: RouteRecordRaw[] = [
 	{ path: '/docs/get-started', name: 'docs-get-started', component: GetStartedDocsPage },
 	{ path: '/docs/tutorials', name: 'docs-tutorials', component: TutorialsDocsPage },
 	{ path: '/docs/changelog', name: 'docs-changelog', component: ChangelogDocsPage },
+	{ path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundPage },
 ]
 
 export function createRouterInstance(isServer = false) {

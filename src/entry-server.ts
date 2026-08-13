@@ -15,9 +15,12 @@ export async function render(url: string, options?: RenderOptions) {
 	await router.push(url)
 	await router.isReady()
 
+	// 未匹配任何路由(命中 catch-all)时返回 404 状态码
+	const status = router.currentRoute.value.matched.some((r) => r.name === 'not-found') ? 404 : 200
+
 	// passing SSR context object which will be available via useSSRContext()
 	const ctx = {}
 	const stream = renderToWebStream(app, ctx)
 
-	return { stream }
+	return { stream, status }
 }
