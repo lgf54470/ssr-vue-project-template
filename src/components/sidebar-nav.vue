@@ -37,7 +37,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useSettings } from '@/lib/settings'
+import { useSettings, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH } from '@/lib/settings'
 import { NAV_ITEMS } from '@/lib/nav'
 
 const TEAMS = ['One API', 'One API Pro', 'One API Cloud']
@@ -49,9 +49,26 @@ const route = useRoute()
 const docsOpen = ref(false)
 const selectedTeam = ref(TEAMS[0])
 
-/** 拖拽调整侧边栏宽度的手柄(参考 resizable-handle:12px 热区,hover 高亮) */
+/**
+ * 拖拽调整侧边栏宽度的手柄(参考 resizable-handle:12px 热区,hover 高亮)
+ * 性能:拖动中经 rAF 节流直接写 wrapper 的 --sidebar-width CSS 变量(DOM 层),
+ * 不触发 Vue 响应式更新与 localStorage 同步写;pointerup/pointercancel 才一次性持久化。
+ */
 const dragging = ref(false)
 let handleEl: HTMLElement | null = null
+let lastX = 0
+let width = 0
+let rafId: number | null = null
+
+function applyWidth() {
+	rafId = null
+	const wrapper = handleEl?.closest('[data-slot="sidebar-wrapper"]') as HTMLElement | null
+	if (!wrapper) return
+	const left = wrapper.getBoundingClientRect().left
+	const w = Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, Math.round(lastX - left)))
+	width = w
+	wrapper.style.setProperty('--sidebar-width', w + 'px')
+}
 
 function onPointerDown(e: PointerEvent) {
 	if (!open.value) return
@@ -61,16 +78,19 @@ function onPointerDown(e: PointerEvent) {
 }
 
 function onPointerMove(e: PointerEvent) {
-	if (!dragging.value || !handleEl) return
-	const inner = handleEl.closest('[data-slot="sidebar"]')
-	if (!inner) return
-	const left = inner.getBoundingClientRect().left
-	s.setSidebarWidth(e.clientX - left)
+	if (!dragging.value) return
+	lastX = e.clientX
+	if (rafId === null) rafId = requestAnimationFrame(applyWidth)
 }
 
 function onPointerUp() {
 	dragging.value = false
 	document.body.classList.remove('sidebar-resizing')
+	if (rafId !== null) {
+		cancelAnimationFrame(rafId)
+		rafId = null
+	}
+	if (width) s.setSidebarWidth(width)
 }
 
 
@@ -92,6 +112,7 @@ onBeforeUnmount(() => {
 			@pointerdown="onPointerDown"
 			@pointermove="onPointerMove"
 			@pointerup="onPointerUp"
+			@pointercancel="onPointerUp"
 		>
 			<span
 				:class="[
